@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    container_name: research_assistant_api
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      OLLAMA_MODEL: "phi3:mini"
+    volumes:
+      - ./data:/app/data
+
+  ui:
+    build: .
+    container_name: research_assistant_ui
+    command: ["streamlit", "run", "src/ui.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    ports:
+      - "8501:8501"
+    environment:
+      API_URL: "http://api:8000"
+    depends_on:
+      - api
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    container_name: research_assistant_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  ollama:
